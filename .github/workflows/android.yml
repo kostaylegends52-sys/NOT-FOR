@@ -36,6 +36,10 @@ jobs:
           fi
           unzip -o "$ARCHIVE" -d work
 
+      - name: Fix Java and Kotlin JVM targets
+        run: |
+          FILE="work/NOT_FOR_Android/app/build.gradle.kts"
+          sed -i '/android {/a\    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }' "$FILE"
       - name: Build APK
         working-directory: work/NOT_FOR_Android
         run: gradle --no-daemon assembleDebug
