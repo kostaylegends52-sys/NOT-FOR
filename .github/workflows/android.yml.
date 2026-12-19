@@ -1,0 +1,38 @@
+
+name: Build NOT FOR APK
+
+on:
+  push:
+    paths:
+      - 'NOT_FOR_Android_v1_source*.zip'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project archive
+        run: |
+          ARCHIVE=$(find . -maxdepth 1 -name 'NOT_FOR_Android_v1_source*.zip' | head -n 1)
+          unzip -o "$ARCHIVE" -d work
+
+      - name: Build debug APK
+        working-directory: work/NOT_FOR_Android
+        run: gradle --no-daemon assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NOT-FOR-debug-apk
+          path: work/NOT_FOR_Android/app/build/outputs/apk/debug/app-debug.apk
